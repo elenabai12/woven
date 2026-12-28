@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woven</title>
+<meta name="description" content="Type something that matters to you. Watch it become cloth, and hear what it sounds like.">
+<meta property="og:title" content="Woven">
+<meta property="og:description" content="Type something that matters to you. Watch it become cloth, and hear what it sounds like.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2330508c' d='M0 0h8v8H0z'/><path fill='%23e2d2b0' d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/></svg>">
+<style>
+  :root { --night:#15191d; --linen:#e9dfca; --weld:#d9ab4a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--night); color:var(--linen); display:flex; flex-direction:column;
+    font:17px/1.5 "Gill Sans", "Gill Sans Nova", "Avenir Next", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 20px 6px; }
+  h1 { font-size:24px; font-weight:600; margin:0; }
+  button, input { font:inherit; color:inherit; }
+  button { background:none; border:1px solid #6b675d; border-radius:3px; padding:8px 16px; min-height:44px; cursor:pointer; }
+  button:hover { border-color:var(--linen); }
+  :focus-visible { outline:2px solid var(--weld); outline-offset:3px; }
+  .main { background:var(--linen); border-color:var(--linen); color:var(--night); font-weight:600; }
+  .main:hover { background:#fff6e2; }
+  nav { display:flex; gap:4px; }
+  nav button { border-color:transparent; padding:8px 12px; }
+  nav button[aria-pressed=true] { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:7px; text-decoration-color:var(--weld); }
+  #weaving { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .stage { flex:1; min-height:0; position:relative; }
+  #loom { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
+  .band { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(620px, 100%); background:var(--night); padding:28px 30px 30px; text-align:center; }
+  .band p { display:block; font-size:clamp(23px, 4vw, 31px); line-height:1.25; margin:0 0 18px; }
+  #ask { max-width:680px; margin:0 auto; }
+  #ask label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .field { display:flex; gap:10px; }
+  .field input { flex:1; min-width:0; background:none; border:0; border-bottom:2px solid var(--linen); padding:8px 4px; font-size:21px; border-radius:0; }
+  .field input:focus { outline:none; border-color:var(--weld); }
+  footer { min-height:176px; padding:4px 20px 16px; text-align:center; }
+  .row { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #sense { min-height:3.4em; margin:0 auto 6px; max-width:76ch; }
+  #sense p { margin:0; } #sense-main { font-size:19px; line-height:1.35; } #sense-more { font-size:16px; color:#c4bba8; }
+  dialog { background:#20262b; color:var(--linen); border:1px solid #6b675d; border-radius:4px; max-width:640px; padding:26px 30px; }
+  dialog::backdrop { background:rgba(10,12,14,.7); }
+  dialog h2 { margin:0 0 10px; font-size:24px; font-weight:600; } dialog p { margin:0 0 12px; }
+  .trio { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:14px; }
+  .trio p { margin:0; font-size:15px; line-height:1.35; } .trio b { display:block; font-size:17px; } .trio canvas { width:100%; display:block; margin-bottom:8px; }
+  .quiet { margin:8px auto 0; font-size:15px; color:#c4bba8; max-width:66ch; }
+  #say { margin:0; min-height:1.5em; font-size:16px; text-align:center; padding:0 20px; color:var(--weld); }
+  #quilt { flex:1; padding:6px 16px 28px; text-align:center; overflow:auto; }
+  #patches { display:grid; justify-content:center; margin:14px auto; }
+  .patch { padding:0; border:0; border-radius:0; min-height:0; aspect-ratio:1; background:#20262b; position:relative; transition:opacity .5s; }
+  .patch canvas { width:100%; height:100%; display:block; }
+  .patch:hover, .patch:focus-visible { z-index:1; outline:2px solid var(--linen); outline-offset:0; }
+  .own::after { content:""; position:absolute; inset:4px; border:2px dashed var(--linen); pointer-events:none; }
+  .playing .patch { opacity:.35; }
+  .playing .lit { opacity:1; }
+  @media (max-width:560px) { .field { flex-direction:column; } .row button { padding:8px 12px; } footer { padding:4px 10px 12px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+  #sense.zh { font-family:"Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif; }
+  #sense.zh #sense-main { font-size:23px; font-weight:400; letter-spacing:.06em; } #sense.zh #sense-more { font-size:15px; letter-spacing:.08em; margin-top:4px; }
+  #sense.zh #sense-main { position:relative; overflow-y:auto; } #sense.zh #sense-main:has(span) { font-size:18px; line-height:1.75; max-height:6.1em; }
+  #sense-main span { display:block; color:#b9b09c; } #sense-main span.now { color:var(--linen); }
+  dialog .gist { color:#e9d9ac; font-size:18px; } dialog .quiet-line { color:#c4bba8; font-size:15px; }
+  dialog dl { display:grid; grid-template-columns:max-content 1fr; gap:8px 18px; margin:0 0 16px; } dialog dt { color:#c4bba8; } dialog dd { margin:0; }
+  .stroke { width:22px; height:22px; fill:var(--linen); vertical-align:-5px; margin-right:3px; } .notes { display:flex; flex-wrap:wrap; gap:4px 24px; } .notes span { white-space:nowrap; }
+  #how-title:focus { outline:none; }
+  dialog h3 { margin:20px 0 6px; padding-top:16px; border-top:1px solid #454b4f; font-size:20px; font-weight:600; }
+  #quilt h2 { margin:22px 0 0; font-size:20px; font-weight:600; }
+  #samples-woven { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(150px, 27vw), 170px)); gap:16px; justify-content:center; max-width:1130px; margin:14px auto 0; }
+  #samples-woven .patch { width:100%; display:block; }
+  #samples-woven p { margin:6px 0 0; font-size:19px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Woven</h1>
+  <nav aria-label="Views">
+    <button id="to-loom" aria-pressed="true">Loom</button>
+    <button id="to-quilt" aria-pressed="false">Quilt</button>
+    <button id="to-how">How it works</button>
+  </nav>
+</header>
+<p id="say" role="status"></p>
+<main id="weaving">
+  <div class="stage">
+    <canvas id="loom" aria-label="The loom. When a cloth is finished, the left and right arrow keys pluck its threads."></canvas>
+    <div id="gift" class="band" hidden>
+      <p>Someone wove this for you.</p>
+      <button class="main" id="unwrap">Watch it being made</button>
+    </div>
+  </div>
+  <footer>
+    <div id="sense" aria-live="polite"><p id="sense-main"></p><p id="sense-more"></p></div>
+    <form id="ask" autocomplete="off">
+      <label for="words">What would you like to weave?</label>
+      <div class="field">
+        <input id="words" type="text" maxlength="300" placeholder="What would you like to weave?" autocomplete="off" spellcheck="false">
+        <button class="main">Finish the cloth</button>
+      </div>
+    </form>
+    <div class="row" id="during" hidden><button id="skip">Skip</button></div>
+    <div class="row" id="after" hidden>
+      <button id="perform" class="main">Let it play</button>
+      <button id="new">Weave another</button>
+      <button id="to-share">Share</button>
+    </div>
+    <div id="sharing" hidden>
+      <div class="row">
+        <button id="share">Copy link</button>
+        <button id="save">Save picture</button>
+        <button id="add">Add to the quilt</button>
+        <button id="back">Back</button>
+      </div>
+      <p class="quiet">Sharing sends the pattern, not your words, but they could be worked out. Don't share a real secret.</p>
+    </div>
+  </footer>
+</main>
+<main id="quilt" hidden>
+  <div class="row"><button id="travel" class="main">Play them all</button></div>
+  <p class="quiet">Brush across a square to hear it, or open it to see it up close.</p>
+  <h2>Samples</h2>
+  <div id="samples-woven"></div>
+  <h2>Everyone's squares</h2>
+  <div id="patches"></div>
+  <p class="quiet" id="quilt-note"></p>
+</main>
+<dialog id="how" aria-labelledby="how-title">
+  <h2 id="how-title" tabindex="-1" autofocus>How it works</h2>
+  <p>Your words are woven with themselves: along the bottom, up the side, then mirrored. The way they are written decides the pattern and the music.</p>
+  <h3>Chinese 中文</h3>
+  <p class="gist">The strokes write the melody, the parts shape the phrases, and the radical holds the ground.</p>
+  <div id="samples-zh" class="trio">
+    <p><b>Radical: colour</b></p>
+    <p><b>Parts: areas</b></p>
+    <p><b>Strokes: texture</b></p>
+  </div>
+  <dl>
+    <dt>Note</dt><dd class="notes"><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="level stroke 横" data-stroke="横"><path d="M3 12.4C8 11.6 16 11 20.6 10.4L21.6 12.4C15 13 8 13.6 3.6 14.4Z"/></svg><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="rising stroke 提" data-stroke="提"><path d="M3.8 17.2L5.6 20C11 17 16 12 20.5 6.2C15 10.8 9.5 14.6 3.8 17.2Z"/></svg> D</span><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="left-falling stroke 撇" data-stroke="撇"><path d="M15.3 3.4C14 11 10 17 4 21C10.5 18.4 16.4 12.4 17.9 4.6Z"/></svg> E</span><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="upright stroke 竖" data-stroke="竖"><path d="M10.8 3L13.3 3.8L12.9 21L11.5 19.8Z"/></svg> F♯</span><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="turning stroke 折" data-stroke="折"><path d="M4 6L17 4.8L19.2 6.6L17.7 20.4L15.5 20L16.2 7.3L4.5 8.3Z"/></svg><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="hook stroke 钩" data-stroke="钩"><path d="M12 3L14.4 3.8L14.2 18C14 20.6 12.6 21.2 11.2 20.4L6.8 16.2L12 18Z"/></svg> A</span><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="right-falling stroke 捺" data-stroke="捺"><path d="M4.2 4C8 10.6 13 15.6 21 18.2L17.8 20.8C11 18 7 12 3.6 5Z"/></svg><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="dot stroke 点" data-stroke="点"><path d="M8 6.5C12.4 8 16 11.4 16.4 15C16.2 17.4 13.6 17.6 12.4 15.2C11.4 12 10 9.4 8 6.5Z"/></svg> B</span></dd>
+    <dt>Length</dt><dd class="notes"><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="level stroke 横" data-stroke="横"><path d="M3 12.4C8 11.6 16 11 20.6 10.4L21.6 12.4C15 13 8 13.6 3.6 14.4Z"/></svg><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="right-falling stroke 捺" data-stroke="捺"><path d="M4.2 4C8 10.6 13 15.6 21 18.2L17.8 20.8C11 18 7 12 3.6 5Z"/></svg> longest</span><span><svg class="stroke" viewBox="0 0 24 24" role="img" aria-label="dot stroke 点" data-stroke="点"><path d="M8 6.5C12.4 8 16 11.4 16.4 15C16.2 17.4 13.6 17.6 12.4 15.2C11.4 12 10 9.4 8 6.5Z"/></svg> shortest</span></dd>
+    <dt>Phrase</dt><dd>One for each part. It returns when the part does.</dd>
+    <dt>Height</dt><dd>The radical stays low, and the other parts sing above it</dd>
+    <dt>Pace</dt><dd>More strokes, quicker music</dd>
+  </dl>
+  <p class="quiet-line">The lines beside the cloth are from 《说文解字》, a dictionary from about 100 CE. 说文未收 means it isn't in there, and 〔 〕 marks a character too rare to display.</p>
+  <h3>English</h3>
+  <p class="gist">The letters write the melody, and the pattern shows which letters meet.</p>
+  <div id="samples" class="trio">
+    <p><b>The same letter</b>e meets e: solid colour.</p>
+    <p><b>Two alike</b>e meets a, both vowels: diagonals.</p>
+    <p><b>Two unlike</b>h meets e: pale string on top.</p>
+  </div>
+  <dl>
+    <dt>Colour</dt><dd>Vowels are warm, consonants are cool</dd>
+    <dt>Note</dt><dd>Each letter has a set note, and each word its own touch</dd>
+    <dt>Height</dt><dd>Vowels sing above consonants</dd>
+    <dt>Pace</dt><dd>Longer words are quicker, and your typing sets the rhythm</dd>
+  </dl>
+  <h3>Let it play</h3>
+  <p>Strings modelled on the guqin 古琴 and guzheng 古筝 play through your words, then turn round and come back, as the cloth does.</p>
+  <button id="how-close" class="main">Back to the loom</button>
+</dialog>
+<script src="strokes.js"></script>
+<script src="parts.js"></script>
+<script src="radicals.js"></script>
+<script src="shuowen.js"></script>
+<script src="quilt.js"></script>
+<script src="woven.js"></script>
+</body>
+</html>
