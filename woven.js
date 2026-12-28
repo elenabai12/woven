@@ -1047,7 +1047,7 @@ function buildQuilt() {
 function fitQuilt() {
   const n = squares.length - SAMPLES.length;
   if (n < 1) return;
-  const wide = innerWidth - 32, tall = Math.max(260, innerHeight - 210);
+  const wide = innerWidth - 32, tall = Math.max(260, innerHeight - 270);
   let best = 1, side = 0;
   for (let cols = 1; cols <= n; cols++) { const s = Math.min(wide / cols, tall / Math.ceil(n / cols)); if (s > side) { side = s; best = cols; } }
   side = Math.min(200, Math.max(56, Math.floor(side))); best = Math.max(1, Math.min(best, Math.floor(wide / side)));
