@@ -1,6 +1,6 @@
 # Woven
 
-Words and characters, woven with themselves. Type something that matters to you, watch it become cloth, and hear what it sounds like. Then add your square to the quilt.
+Words and characters, woven with themselves. Type something that matters to you, watch it become cloth, and hear what it sounds like.
 
 ## How words become cloth
 
@@ -51,23 +51,14 @@ The radical stays low while the other parts of a character sing above it, and vo
 
 ## Privacy
 
-Your words stay in your browser. A link or a quilt square holds the pattern and your typing rhythm, not the words. Because the pattern shows which letters repeat, someone patient could work the words out, like a cryptogram. Don't weave a real secret.
-
-## Adding a square
-
-The quilt opens with samples that show their words. Everyone else's squares stay unlabelled.
-
-Weave something, choose **Share** and then **Add to the quilt**, and post the GitHub issue it opens. Once the owner approves it, your square is sewn in. The issue shows your GitHub name.
+Your words stay in your browser. A link holds the pattern and your typing rhythm, not the words. Because the pattern shows which letters repeat, someone patient could work the words out, like a cryptogram. Don't weave a real secret.
 
 ## Running your own
 
 Open `index.html`; there is nothing to install. To host it:
 
-1. Push these files to a GitHub repository, including the `.github` folder.
+1. Push these files to a GitHub repository.
 2. In Settings, Pages, deploy from the `main` branch.
-3. Create an issue label called `quilt`. Putting it on a square's issue adds that square to `quilt.js`.
-
-On a custom domain, set `REPO` at the top of `woven.js`.
 
 ## Credits
 

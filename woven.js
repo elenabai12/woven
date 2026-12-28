@@ -12,11 +12,6 @@
  *   its parts divide the cloth, and a part's colour comes forward where it meets itself
  *   its strokes weave the way they are written: 一 as level lines, 丨 as upright lines, 丶 as dots */
 
-/* When the page runs on username.github.io/repo this is worked out for you.
-   On a custom domain, set it by hand, for example 'username/woven'. */
-const REPO = '' || (location.hostname.endsWith('.github.io')
-  ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '');
-
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1002,24 +997,18 @@ cv.addEventListener('keydown', e => {
 });
 
 /* ------------------------------------------------------------------ *
- * 6. The quilt
+ * 6. The gallery
  * ------------------------------------------------------------------ */
-const mine = {
-  read() { try { return JSON.parse(localStorage.getItem('woven-squares-5') || '[]').filter(decode); } catch { return []; } },
-  add(code) { const all = this.read(); if (!all.includes(code)) { try { localStorage.setItem('woven-squares-5', JSON.stringify([...all, code].slice(-24))); } catch {} } },
-};
 let squares = [], job = 0;
 const SAMPLES = ['爱', '家', '自然', '月亮', '妈妈', '山水', 'home', 'love', 'hello', 'rain', 'thank you', 'moonlight'];
-function buildQuilt() {
-  const shared = (window.QUILT || []).filter(decode), own = mine.read().filter(c => !shared.includes(c));
-  const codes = [...SAMPLES.map(word => ({ word })), ...shared.map(code => ({ code })), ...own.map(code => ({ code, own: true }))];
-  $('patches').textContent = $('samples-woven').textContent = ''; squares = [];
+function buildGallery() {
+  $('samples-woven').textContent = ''; squares = [];
   const ticket = ++job;
-  codes.forEach(({ word, code, own }, i) => {
-    const b = document.createElement('button'), c = makeCloth(word ? cut(spin(word)) : decode(code));
-    b.className = own ? 'patch own' : 'patch';
-    b.setAttribute('aria-label', word ? `${word}. Open it up close.` : `Square ${i + 1 - SAMPLES.length}${own ? ', yours, saved on this device' : ''}. Open it up close.`);
-    b.onclick = () => { audio(); prepare(c.list); phase = 'done'; fromQuilt = true; open('loom'); summary(); };
+  SAMPLES.forEach(word => {
+    const b = document.createElement('button'), c = makeCloth(cut(spin(word)));
+    b.className = 'patch';
+    b.setAttribute('aria-label', `${word}. Open it up close.`);
+    b.onclick = () => { audio(); prepare(c.list); phase = 'done'; fromGallery = true; open('loom'); summary(); };
     let last = null;
     b.addEventListener('pointermove', e => {
       const r = b.getBoundingClientRect(), p = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
@@ -1027,13 +1016,10 @@ function buildQuilt() {
       last = p;
     });
     b.addEventListener('pointerleave', () => { last = null; });
-    if (word) {                                      // samples carry their word; everyone else's stay private
-      const box = document.createElement('div'), name = document.createElement('p');
-      name.textContent = word; name.setAttribute('aria-hidden', 'true'); box.append(b, name); $('samples-woven').append(box);
-    } else $('patches').append(b);
+    const box = document.createElement('div'), name = document.createElement('p');
+    name.textContent = word; name.setAttribute('aria-hidden', 'true'); box.append(b, name); $('samples-woven').append(box);
     squares.push({ b, c });
   });
-  fitQuilt();
   let k = 0;                                         // draw a square at a time so the page never stalls
   const next = () => {
     if (ticket !== job || k >= squares.length) return;
@@ -1041,23 +1027,12 @@ function buildQuilt() {
     setTimeout(next, 0);
   };
   next();
-  $('quilt-note').textContent = own.length ? 'Squares with a dashed edge are yours. They are saved on this device and are not in the shared quilt yet.'
-    : shared.length ? '' : 'No squares yet. Weave something, then choose Share to add the first.';
-}
-function fitQuilt() {
-  const n = squares.length - SAMPLES.length;
-  if (n < 1) return;
-  const wide = innerWidth - 32, tall = Math.max(260, innerHeight - 310);
-  let best = 1, side = 0;
-  for (let cols = 1; cols <= n; cols++) { const s = Math.min(wide / cols, tall / Math.ceil(n / cols)); if (s > side) { side = s; best = cols; } }
-  side = Math.min(200, Math.max(56, Math.floor(side))); best = Math.max(1, Math.min(best, Math.floor(wide / side)));
-  $('patches').style.gridTemplateColumns = `repeat(${best}, ${side}px)`;
 }
 
 /* ------------------------------------------------------------------ *
  * 7. The page
  * ------------------------------------------------------------------ */
-let fromQuilt = false, gift = null;
+let fromGallery = false, gift = null;
 const say = text => { $('say').textContent = text; };
 /* Making sense of it: which letters meet, and what that does to the weave. */
 const sense = (main, more = '', zh = false) => { $('sense-main').textContent = main; $('sense-more').textContent = more; $('sense').className = zh ? 'zh' : ''; $('sense').lang = zh ? 'zh' : 'en'; };
@@ -1148,20 +1123,19 @@ function show() {
   if (phase !== 'done') sharing = false;
   $('after').hidden = phase !== 'done' || sharing;
   $('sharing').hidden = !sharing;
-  $('add').hidden = fromQuilt;
   $('perform').textContent = playing.length ? 'Stop' : 'Let it play';
   cv.tabIndex = phase === 'done' ? 0 : -1;
 }
 function open(view) {
-  const quilt = view === 'quilt';
-  $('weaving').hidden = quilt; $('quilt').hidden = !quilt;
-  $('to-loom').setAttribute('aria-pressed', !quilt); $('to-quilt').setAttribute('aria-pressed', quilt);
+  const gallery = view === 'gallery';
+  $('weaving').hidden = gallery; $('gallery').hidden = !gallery;
+  $('to-loom').setAttribute('aria-pressed', !gallery); $('to-gallery').setAttribute('aria-pressed', gallery);
   say('');
-  if (quilt) { if (phase === 'weaving') finish(); quietStripes(); buildQuilt(); } else { show(); size(); }
+  if (gallery) { if (phase === 'weaving') finish(); quietStripes(); buildGallery(); } else { show(); size(); }
 }
 function empty() {
   quietStripes();
-  phase = 'typing'; cloth = null; gift = null; fromQuilt = false; length = 0;
+  phase = 'typing'; cloth = null; gift = null; fromGallery = false; length = 0;
   live = prior = { cloth: PLAIN, img: null, rows: 0, list: [] }; movedAt = seconds(); jolt = .6; newest = -1;
   $('words').value = ''; say(''); welcome(); show(); wake(); $('words').focus();
 }
@@ -1173,7 +1147,7 @@ $('ask').addEventListener('submit', e => {
   e.preventDefault();
   if ($('words').value.length !== length) read();
   if (!hasThread(live.list)) { say('Type at least one letter, number or character.'); return; }
-  audio(); fromQuilt = false; length = 0;
+  audio(); fromGallery = false; length = 0;
   $('words').value = ''; $('words').blur();
   weave(live.list, live.rows);
 });
@@ -1200,23 +1174,14 @@ $('save').onclick = () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
 };
-$('add').onclick = () => {
-  const code = encode(cloth.list);
-  mine.add(code);
-  if (!REPO) { say('Saved to your quilt on this device. Adding to the shared quilt works once this page is on GitHub.'); return; }
-  const q = new URLSearchParams({ title: 'A square for the quilt', body: code });
-  window.open(`https://github.com/${REPO}/issues/new?${q}`, '_blank', 'noopener');
-  say('Post the issue on GitHub to send your square. Your GitHub name will show there.');
-};
-$('to-loom').onclick = () => { if (!$('weaving').hidden) return; if (fromQuilt) { open('loom'); empty(); } else open('loom'); };
-$('to-quilt').onclick = () => { audio(); open('quilt'); };
-addEventListener('resize', fitQuilt);
+$('to-loom').onclick = () => { if (!$('weaving').hidden) return; if (fromGallery) { open('loom'); empty(); } else open('loom'); };
+$('to-gallery').onclick = () => { audio(); open('gallery'); };
 new ResizeObserver(() => { if (cv.clientWidth) size(); }).observe(cv);
 function arrive() {
   const list = decode(location.hash.slice(1));
   if (!list) return;
   quietStripes();
-  phase = 'typing'; fromQuilt = false; gift = list;
+  phase = 'typing'; fromGallery = false; gift = list;
   live = prior = { cloth: makeCloth(list), img: null, rows: 0, list: [] };
   sense(''); open('loom');
 }
