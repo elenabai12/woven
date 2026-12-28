@@ -1008,7 +1008,7 @@ const mine = {
   read() { try { return JSON.parse(localStorage.getItem('woven-squares-5') || '[]').filter(decode); } catch { return []; } },
   add(code) { const all = this.read(); if (!all.includes(code)) { try { localStorage.setItem('woven-squares-5', JSON.stringify([...all, code].slice(-24))); } catch {} } },
 };
-let squares = [], travelling = 0, job = 0;
+let squares = [], job = 0;
 const SAMPLES = ['爱', '家', '自然', '月亮', '妈妈', '山水', 'home', 'love', 'hello', 'rain', 'thank you', 'moonlight'];
 function buildQuilt() {
   const shared = (window.QUILT || []).filter(decode), own = mine.read().filter(c => !shared.includes(c));
@@ -1019,11 +1019,11 @@ function buildQuilt() {
     const b = document.createElement('button'), c = makeCloth(word ? cut(spin(word)) : decode(code));
     b.className = own ? 'patch own' : 'patch';
     b.setAttribute('aria-label', word ? `${word}. Open it up close.` : `Square ${i + 1 - SAMPLES.length}${own ? ', yours, saved on this device' : ''}. Open it up close.`);
-    b.onclick = () => { stopTravel(); audio(); prepare(c.list); phase = 'done'; fromQuilt = true; open('loom'); summary(); };
+    b.onclick = () => { audio(); prepare(c.list); phase = 'done'; fromQuilt = true; open('loom'); summary(); };
     let last = null;
     b.addEventListener('pointermove', e => {
       const r = b.getBoundingClientRect(), p = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-      if (last && !travelling) strum(c, last, p);
+      if (last) strum(c, last, p);
       last = p;
     });
     b.addEventListener('pointerleave', () => { last = null; });
@@ -1052,30 +1052,6 @@ function fitQuilt() {
   for (let cols = 1; cols <= n; cols++) { const s = Math.min(wide / cols, tall / Math.ceil(n / cols)); if (s > side) { side = s; best = cols; } }
   side = Math.min(200, Math.max(56, Math.floor(side))); best = Math.max(1, Math.min(best, Math.floor(wide / side)));
   $('patches').style.gridTemplateColumns = `repeat(${best}, ${side}px)`;
-}
-function travel() {
-  if (travelling) { stopTravel(); return; }
-  audio();
-  $('travel').textContent = 'Stop';
-  $('quilt').classList.add('playing');
-  let k = 0;
-  const step = () => {
-    squares.forEach((s, i) => s.b.classList.toggle('lit', i === k));
-    if (k >= squares.length) { stopTravel(); return; }
-    const { c } = squares[k];
-    const some = c.list.slice(0, 14), when = onsets(some), at = when.end + .2;
-    some.forEach((t, i) => { if (t.gap === undefined) speak(t, .8, .03 + when[i], i % 2 ? .25 : -.25); });
-    if (sounding()) string('qin', c.home - 5, .5, .03, 0);
-    k++;
-    travelling = setTimeout(step, Math.max(.8, at) * 1000);
-  };
-  step();
-}
-function stopTravel() {
-  clearTimeout(travelling); travelling = 0;
-  $('travel').textContent = 'Play them all';
-  $('quilt').classList.remove('playing');
-  squares.forEach(s => s.b.classList.remove('lit'));
 }
 
 /* ------------------------------------------------------------------ *
@@ -1181,7 +1157,7 @@ function open(view) {
   $('weaving').hidden = quilt; $('quilt').hidden = !quilt;
   $('to-loom').setAttribute('aria-pressed', !quilt); $('to-quilt').setAttribute('aria-pressed', quilt);
   say('');
-  if (quilt) { if (phase === 'weaving') finish(); quietStripes(); buildQuilt(); } else { stopTravel(); show(); size(); }
+  if (quilt) { if (phase === 'weaving') finish(); quietStripes(); buildQuilt(); } else { show(); size(); }
 }
 function empty() {
   quietStripes();
@@ -1234,7 +1210,6 @@ $('add').onclick = () => {
 };
 $('to-loom').onclick = () => { if (!$('weaving').hidden) return; if (fromQuilt) { open('loom'); empty(); } else open('loom'); };
 $('to-quilt').onclick = () => { audio(); open('quilt'); };
-$('travel').onclick = travel;
 addEventListener('resize', fitQuilt);
 new ResizeObserver(() => { if (cv.clientWidth) size(); }).observe(cv);
 function arrive() {

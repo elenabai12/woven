@@ -64,12 +64,10 @@
   #say { margin:0; min-height:1.5em; font-size:16px; text-align:center; padding:0 20px; color:var(--weld); }
   #quilt { flex:1; padding:6px 16px 28px; text-align:center; overflow:auto; }
   #patches { display:grid; justify-content:center; margin:14px auto; }
-  .patch { padding:0; border:0; border-radius:0; min-height:0; aspect-ratio:1; background:#20262b; position:relative; transition:opacity .5s; }
+  .patch { padding:0; border:0; border-radius:0; min-height:0; aspect-ratio:1; background:#20262b; position:relative; }
   .patch canvas { width:100%; height:100%; display:block; }
   .patch:hover, .patch:focus-visible { z-index:1; outline:2px solid var(--linen); outline-offset:0; }
   .own::after { content:""; position:absolute; inset:4px; border:2px dashed var(--linen); pointer-events:none; }
-  .playing .patch { opacity:.35; }
-  .playing .lit { opacity:1; }
   @media (max-width:560px) { .field { flex-direction:column; } .row button { padding:8px 12px; } footer { padding:4px 10px 12px; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
   #sense.zh { font-family:"Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif; }
@@ -137,7 +135,6 @@
   </footer>
 </main>
 <main id="quilt" hidden>
-  <div class="row"><button id="travel" class="main">Play them all</button></div>
   <p class="quiet">Brush across a square to hear it, or open it to see it up close.</p>
   <h2>Samples</h2>
   <div id="samples-woven"></div>
