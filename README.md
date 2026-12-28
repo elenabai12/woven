@@ -1,6 +1,6 @@
 # Woven
 
-Type something that matters to you. Watch it become cloth, and hear what it sounds like. Then add your square to the quilt.
+Words and characters, woven with themselves. Type something that matters to you, watch it become cloth, and hear what it sounds like. Then add your square to the quilt.
 
 ## How words become cloth
 
