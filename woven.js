@@ -1085,7 +1085,7 @@ let fromQuilt = false, gift = null;
 const say = text => { $('say').textContent = text; };
 /* Making sense of it: which letters meet, and what that does to the weave. */
 const sense = (main, more = '', zh = false) => { $('sense-main').textContent = main; $('sense-more').textContent = more; $('sense').className = zh ? 'zh' : ''; $('sense').lang = zh ? 'zh' : 'en'; };
-const welcome = () => sense('Brush the strings, or type something to weave.');
+const welcome = () => sense('Brush the strings or type a word meaningful to you.');
 const listed = all => all.length > 1 ? all.slice(0, -1).join(', ') + ' and ' + all[all.length - 1] : all[0];
 const nameOf = t => t.ch || (isStroke(t) ? 'a part' : isVowel(t) ? 'a vowel' : 'a consonant');
 /* A Chinese character speaks for itself: its dictionary entry, or just its parts if it has none. */
